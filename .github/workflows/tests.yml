@@ -11,8 +11,10 @@ jobs:
         with: {python-version: '3.11'}
       - run: pip install -e '.[test]'
       - run: pytest -q
-      - name: Quick theorem check
-        run: python -c "from pathlib import Path; from delegation_market.m11_interval import certify; certify(Path('/tmp/m11-quick.json'), parts=50)"
+      - name: Recompute and certify original M11 theorem
+        run: |
+          python -c "from pathlib import Path; from delegation_market.m11_interval import certify; certify(Path('/tmp/m11-full.json'), parts=10000)"
+          python scripts/check_m11_reproduction.py --recomputed /tmp/m11-full.json
       - name: Build manuscript and checksums
         run: python scripts/build_release_artifacts.py
       - name: Source sanity
