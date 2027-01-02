@@ -1,0 +1,24 @@
+name: M13 native controls
+'on': [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  m13-native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+      - uses: actions/setup-python@83679a892e2d95755f2dac6acb0bfd1e9ac5d548 # v6.1.0
+        with:
+          python-version: '3.12'
+      - name: Install existing locked M12 dependencies
+        run: python -m pip install -r requirements-m12-lock.txt
+      - name: Verify environment
+        run: |
+          python --version
+          python -m pip check
+          python -m pip freeze
+      - name: Run M13 synthetic native controls only
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests_m13 -v
